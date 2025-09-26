@@ -1,0 +1,2 @@
+;Cod_Aluno;Nome_Aluno;Cod_Curso;Cod_Cidade
+0;2;daniel;1;1
