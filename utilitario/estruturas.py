@@ -1,10 +1,21 @@
-from utilitilitario.utilitario import *
+from utilitario.utilitario import *
 import pandas as pd
-from carregar_dados import *
-
+from utilitario.carregar_dados import *
 arvore = ArvoreBinariaBusca()
 
 df_cidades, df_cursos, df_alunos, df_autores, df_categorias, df_livros, df_emprestimos = carregar_dados()
+
+indices = {
+    'cidades': ArvoreBinariaBusca(),
+    'cursos': ArvoreBinariaBusca(),
+    'alunos': ArvoreBinariaBusca(),
+    'autores': ArvoreBinariaBusca(),
+    'categorias': ArvoreBinariaBusca(),
+    'livros': ArvoreBinariaBusca(),
+    'emprestimos': ArvoreBinariaBusca()
+}
+
+
 
 class Cidade:
     def __init__(self, cod_cidade: int, descricao: str, uf: str):
@@ -24,7 +35,7 @@ class Cidade:
         }])
 
         df_cidades = pd.concat([df_cidades, nova_linha], ignore_index=True)
-        df_cidades.to_csv("cidades.txt", sep=";", index=True)
+        df_cidades.to_csv("arquivos txt/cidades.txt", sep=";", index=True)
         print("Cidade adicionada com sucesso!")
         return df_cidades        
 
@@ -44,7 +55,7 @@ class Curso:
         }])
 
         df_cursos = pd.concat([df_cursos, nova_linha], ignore_index=True)
-        df_cursos.to_csv("cursos.txt", sep=";", index=True)
+        df_cursos.to_csv("arquivos txt/cursos.txt", sep=";", index=True)
         print("Curso adicionado com sucesso!")
         return df_cursos
 
@@ -69,7 +80,7 @@ class Aluno:
         }])
 
         df_alunos = pd.concat([df_alunos, nova_linha], ignore_index=True)
-        df_alunos.to_csv("alunos.txt", sep=";", index=True)
+        df_alunos.to_csv("arquivos txt/alunos.txt", sep=";", index=True)
         print("Aluno adicionado com sucesso!")
         return df_alunos
 
@@ -94,7 +105,7 @@ class Autores:
         }])
 
         df_autores = pd.concat([df_autores, nova_linha], ignore_index=True)
-        df_autores.to_csv("autores.txt", sep=";", index=True)
+        df_autores.to_csv("arquivos txt/autores.txt", sep=";", index=True)
         print("Autor adicionado com sucesso!")
         return df_autores
 
@@ -114,7 +125,7 @@ class Categorias:
         }])
 
         df_categorias = pd.concat([df_categorias, nova_linha], ignore_index=True)
-        df_categorias.to_csv("categorias.txt", sep=";", index=True)
+        df_categorias.to_csv("arquivos txt/categorias.txt", sep=";", index=True)
         print("Categoria adicionada com sucesso!")
         return df_categorias
 
@@ -142,19 +153,19 @@ class Livros:
         }])
 
         df_livros = pd.concat([df_livros, nova_linha], ignore_index=True)
-        df_livros.to_csv("livros.txt", sep=";", index=True)
+        df_livros.to_csv("arquivos txt/livros.txt", sep=";", index=True)
         print("Livro adicionado com sucesso!")
         return df_livros
 
 class Emprestimo:
-    def __init__(self, cod_emprestimo: int, cod_livro: int, cod_aluno: int, data_emprestimo: str, devolvido='N'):
+    def __init__(self, cod_emprestimo: int, cod_livro: int, cod_aluno: int, data_emprestimo: str,data_devolucao: str, devolvido='N'):
         if verificar_cod_aluno(cod_aluno) is not None and verificar_cod_livro(cod_livro) is not None:
             if verificar_emprestimo_do_livro(cod_livro) is not None:
                 self.cod_emprestimo = cod_emprestimo
                 self.cod_livro = verificar_cod_livro(cod_livro)
                 self.cod_aluno = verificar_cod_aluno(cod_aluno)
                 self.data_emprestimo = data_emprestimo
-                self.data_devolucao = ''
+                self.data_devolucao = data_devolucao
                 self.devolvido = devolvido
     
     def adicionar_no_arquivo(self, df_emprestimos):

@@ -1,14 +1,14 @@
 import pandas as pd
-from carregar_dados import *
+from utilitario.carregar_dados import *
+from datetime import datetime
 df_cidades, df_cursos, df_alunos, df_autores, df_categorias, df_livros, df_emprestimos = carregar_dados()
-# Classe que representa um nó da árvore
+
 class No:
     def __init__(self, valor):
-        self.valor = valor  # normalmente o ID do aluno
+        self.valor = valor
         self.esquerda = None
         self.direita = None
 
-# Classe da árvore binária de busca
 class ArvoreBinariaBusca:
     def __init__(self):
         self.raiz = None
@@ -37,6 +37,44 @@ class ArvoreBinariaBusca:
             return self._buscar_recursivo(no.esquerda, valor)
         else:
             return self._buscar_recursivo(no.direita, valor)
+
+    def remover(self, valor):
+        self.raiz = self._remover_recursivo(self.raiz, valor)
+
+    def _remover_recursivo(self, no, valor):
+        if no is None:
+            return no
+        if valor < no.valor:
+            no.esquerda = self._remover_recursivo(no.esquerda, valor)
+        elif valor > no.valor:
+            no.direita = self._remover_recursivo(no.direita, valor)
+        else:
+            if no.esquerda is None:
+                return no.direita
+            elif no.direita is None:
+                return no.esquerda
+            menor_no = self._minimo(no.direita)
+            no.valor = menor_no.valor
+            no.direita = self._remover_recursivo(no.direita, menor_no.valor)
+        return no
+
+    def _minimo(self, no):
+        atual = no
+        while atual.esquerda is not None:
+            atual = atual.esquerda
+        return atual
+
+    def em_ordem(self):
+        valores = []
+        self._em_ordem_recursivo(self.raiz, valores)
+        return valores
+
+    def _em_ordem_recursivo(self, no, valores):
+        if no is not None:
+            self._em_ordem_recursivo(no.esquerda, valores)
+            valores.append(no.valor)
+            self._em_ordem_recursivo(no.direita, valores)
+
 
 # Função para buscar dados completos no arquivo
 def buscar_dados(valor, arquivo):
@@ -120,25 +158,59 @@ def verificar_emprestimo_do_livro(cod_livro):
     else:
         return True
 
-# def atualizar_dados(df_nome):
-#     if df_nome == 'df_cidades':
-#         df_cidades.to_csv('cidades.txt', sep=';')
-#     elif df_nome == 'df_cursos':
-#         df_cursos.to_csv('cursos.txt', sep=';')
-#     elif df_nome == 'df_alunos':
-#         df_alunos.to_csv('alunos.txt', sep=';')
-#     elif df_nome == 'df_autores':
-#         df_autores.to_csv('autores.txt', sep=';')
-#     elif df_nome == 'df_categorias':
-#         df_categorias.to_csv('categorias.txt', sep=';')
-#     elif df_nome == 'df_livros':
-#         df_livros.to_csv('livros.txt', sep=';')
-#     elif df_nome == 'df_emprestimos':
-        
-#     elif df_nome == 'df_alugueis':
-#         df_alugueis.to_csv('alugueis.txt', sep=';')
-#     else:
-#         print('⚠️ Nome de DataFrame não reconhecido.')
+def livros_emprestados(df_livros):
+    if 'Disponibilidade' not in df_livros.columns:
+        print("A tabela de livros nao possui a coluna 'Disponibilidade'")
+        return
+    emprestados = df_livros[df_livros['Disponibilidade'].str.lower() == 'emprestado']
+    if emprestados.empty:
+        print("\nNenhum livro emprestado no momento")
+    else:
+        print("\n--- Livros emprestados ---")
+        print(emprestados[['Cod_Livro', 'Titulo', 'Cod_Autor', 'Cod_Categoria']])
+
+def emprestimos_atrasados(df_emprestimos, df_livros):
+    hoje = datetime.now().date()
+    atrasados = []
+    for _, row in df_emprestimos.iterrows():
+        if str(row['Devolvido']).upper() == 'N':
+            data_dev = datetime.strptime(str(row['Data_Devolucao']), '%Y-%m-%d').date()
+            if data_dev < hoje:
+                cod_livro = int(row['Cod_Livro'])
+                livro = df_livros[df_livros['Cod_Livro'] == cod_livro]
+                titulo = livro.iloc[0]['Titulo'] if not livro.empty else 'Desconhecido'
+                atrasados.append({
+                    'Cod_Emprestimo': row['Cod_Emprestimo'],
+                    'Cod_Livro': cod_livro,
+                    'Titulo': titulo,
+                    'Data_Devolucao': row['Data_Devolucao']
+                })
+    if not atrasados:
+        print("\nNenhum livro com devolução atrasada.")
+    else:
+        print("\n--- Livros com devolução atrasada ---")
+        i = 0
+        for a in atrasados:
+            print(f"{a['Cod_Livro']} - {a['Titulo']} (Devolução: {a['Data_Devolucao']})")
+            i +=1
+        print(f'Quantidade de livros atrasados: {i}')
+            
+
+def quantidade_emprestimos_por_periodo(df_emprestimos):
+    from datetime import datetime
+    data_inicial = input("Digite a data inicial (AAAA-MM-DD): ")
+    data_final = input("Digite a data final (AAAA-MM-DD): ")
+    try:
+        di = datetime.strptime(data_inicial, '%Y-%m-%d').date()
+        df_ = datetime.strptime(data_final, '%Y-%m-%d').date()
+    except ValueError:
+        print("Formato de data inválido. Use AAAA-MM-DD.")
+        return
+    contagem = 0
+    for _, row in df_emprestimos.iterrows():
+        data_emp = datetime.strptime(str(row['Data_Emprestimo']), '%Y-%m-%d').date()
+        if di <= data_emp <= df_:
+            contagem += 1
+    print(f"\nQuantidade de emprestimos entre {data_inicial} e {data_final}: {contagem}")
 
 
-# ======================================================================================
