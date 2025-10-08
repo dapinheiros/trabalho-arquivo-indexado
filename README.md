@@ -21,7 +21,7 @@ Este repositório contém a implementação de um trabalho acadêmico da discipl
 
 1. Clone o repositório:
 
-   `git clone https://github.com/dapinheiros/trabalho-arquivo-indexado.git`
+   ```git clone https://github.com/dapinheiros/trabalho-arquivo-indexado.git```
 
 2. Navegue até o diretório do projeto:
 
@@ -40,3 +40,4 @@ Este repositório contém a implementação de um trabalho acadêmico da discipl
 ## Contribuições
 
 Contribuições são bem-vindas! Sinta-se à vontade para abrir issues ou enviar pull requests.
+
