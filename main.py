@@ -1,4 +1,4 @@
-from menu import *
+from menus.menu import *
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 ;Cod_Cidade;Nome_Cidade;UF
 0;1;Assis;SP
 1;2;Candido Mota;SP
-2;3;Taruma;SP
+2;100;Taruma;SP
 3;4;Paraguacu Paulista;SP

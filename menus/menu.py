@@ -1,9 +1,8 @@
-from estruturas import *
-from utilitilitario.utilitario import *
-from menu_excluir import menu_excluir
-from menu_adicionar import menu_adicionar
-from menu_exibir import menu_exibir
-from menu_devolver import menu_devolver
+from utilitario.utilitario import *
+from menus.menu_excluir import menu_excluir
+from menus.menu_adicionar import menu_adicionar
+from menus.menu_exibir import menu_exibir
+from menus.menu_devolver import menu_devolver
 import pandas as pd
 
 def menu():

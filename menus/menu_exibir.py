@@ -1,9 +1,14 @@
-from utilitilitario.utilitario import *
+from utilitario.utilitario import *
 import pandas as pd
-from carregar_dados import *
+from utilitario.carregar_dados import *
+from utilitario.estruturas import indices
+
 
 arvore = ArvoreBinariaBusca()
 
+pd.set_option('display.max_columns', None)
+pd.set_option('display.max_rows', None)
+pd.set_option('display.width', 1000)
 
 
 def exibir_cidades():
@@ -58,10 +63,10 @@ def exibir_emprestimos():
     if df_emprestimos.empty:
         print('Nao existe emprestimos cadastrados')
     else:
-        df = pd.merge(df_emprestimos, df_livros['Cod_Autor','Nome_Livro'], on='Cod_Autor')
-        df = pd.merge(df, df_categorias['Cod_Categoria','Nome_Categoria'], on='Cod_Categoria')
-        cidade_aluno = pd.merge(df_alunos['Nome_Aluno', 'Cod_Cidade'], df_cidades['Cod_Cidade', 'Nome_Cidade'], on='Cod_Cidade')
-        df = pd.merge(df, cidade_aluno, on='Cod_Categoria')
+        df = pd.merge(df_emprestimos, df_livros[['Cod_Livro','Titulo', 'Cod_Categoria']], on='Cod_Livro', how='left')
+        df = pd.merge(df, df_categorias[['Cod_Categoria','Categoria']], on='Cod_Categoria', how='left')
+        cidade_aluno = pd.merge(df_alunos[['Nome_Aluno', 'Cod_Cidade', 'Cod_Aluno']], df_cidades[['Cod_Cidade', 'Nome_Cidade']], on='Cod_Cidade')
+        df = pd.merge(df, cidade_aluno, on='Cod_Aluno', how='left')
         print(df)
 
 
@@ -76,6 +81,10 @@ def menu_exibir():
         print('5- Categorias')
         print('6- Livros')
         print('7- Emprestimos')
+        print('8- Livros emprestados')
+        print('9- Atrasdos')
+        print('10- Quantidade de emprestimo por periodo de tempo')
+        print('11- Exibir livros em ordem de cod')
         op = input('Selecione uma opcao: ')
         
         if op == '1':
@@ -92,6 +101,28 @@ def menu_exibir():
             exibir_livros()
         elif op == '7':
             exibir_emprestimos()
+        elif op == '8':
+            livros_emprestados(df_livros)
+        elif op == '9':
+            emprestimos_atrasados(df_emprestimos, df_livros)
+        elif op == '10':
+            quantidade_emprestimos_por_periodo(df_emprestimos)
+        elif op == '11':
+            codigos = indices['livros'].em_ordem()
+            df_cidades, df_cursos, df_alunos, df_autores, df_categorias, df_livros, df_emprestimos = carregar_dados()
+            for cod in df_livros['Cod_Livro']:
+                indices['livros'].inserir(int(cod))
+            
+            codigos = indices['livros'].em_ordem()    
+            print("\n--- Livros em ordem de codigo ---")
+            for cod in codigos:
+                livro = df_livros[df_livros["Cod_Livro"] == cod]
+                if not livro.empty:
+                    titulo = livro.iloc[0]["Titulo"]
+                    cod_autor = livro.iloc[0]["Cod_Autor"]
+                    cod_categoria = livro.iloc[0]["Cod_Categoria"]
+                    print(f"Cód: {cod} | Título: {titulo} | Autor: {cod_autor} | Categoria: {cod_categoria}")
+
         elif op == '0':
             print('Saindo...')
         else:
